@@ -78,3 +78,14 @@ pipeline {
     }
 
     post {
+        success {
+            echo "SUCCESS: ${IMAGE} is running on port 8081"
+        }
+        failure {
+            echo 'FAILED: open the red stage and read its log'
+        }
+        always {
+            sh 'docker image prune -f || true'
+        }
+    }
+}

@@ -49,6 +49,14 @@ pipeline {
                 sh 'docker build -t $IMAGE .'
             }
         }
+        stage('Approval') {
+            options {
+                timeout(time: 5, unit: 'MINUTES')
+            }
+            steps {
+                input message: "Deploy build #${BUILD_NUMBER} to the server?", ok: 'Deploy'
+            }
+        }
         stage('Deploy') {
             steps {
                 sh '''
@@ -70,14 +78,3 @@ pipeline {
     }
 
     post {
-        success {
-            echo "SUCCESS: ${IMAGE} is running on port 8081"
-        }
-        failure {
-            echo 'FAILED: open the red stage and read its log'
-        }
-        always {
-            sh 'docker image prune -f || true'
-        }
-    }
-}
